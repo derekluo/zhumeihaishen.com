@@ -1,0 +1,15 @@
+export const STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published'
+};
+
+export const ERROR_CODES = {
+  OK: 0,
+  AUTH_REQUIRED: 1001,
+  AUTH_INVALID: 1002,
+  VALIDATION_ERROR: 2001,
+  CONFLICT: 2002,
+  NOT_FOUND: 2003,
+  RATE_LIMIT: 2004,
+  SYSTEM_ERROR: 9000
+};

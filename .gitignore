@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# env files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# build outputs
+frontend/dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# runtime/log/cache
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+
+# local databases
+*.db
+*.db-shm
+*.db-wal
+server/data/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# misc
+*.tmp
+*.swp
