@@ -9,9 +9,11 @@ import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { adminMediaRouter } from './modules/media/media.routes.js';
 import { adminPostRouter } from './modules/posts/post.routes.js';
+import { adminProductRouter } from './modules/products/product.routes.js';
 import { publicRouter } from './modules/public/public.routes.js';
 import { uploadRouter } from './modules/upload/upload.routes.js';
 import { adminVideoRouter } from './modules/videos/video.routes.js';
+import { adminInquiryRouter, publicInquiryRouter } from './modules/inquiries/inquiry.routes.js';
 import { ok } from './utils/response.js';
 
 function corsOptions() {
@@ -42,10 +44,13 @@ export function createApp() {
   app.use('/api/admin', adminRouter);
   app.use('/api/admin/posts', requireAdmin, adminPostRouter);
   app.use('/api/admin/videos', requireAdmin, adminVideoRouter);
+  app.use('/api/admin/products', requireAdmin, adminProductRouter);
+  app.use('/api/admin/inquiries', requireAdmin, adminInquiryRouter);
   app.use('/api/admin/media', requireAdmin, adminMediaRouter);
   app.use('/api/upload-token', requireAdmin, uploadRouter);
 
   app.use('/api', publicRouter);
+  app.use('/api', publicInquiryRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -114,4 +114,66 @@ describe('publish filter query', () => {
     expect(rows.length).toBe(1);
     expect(rows[0].slug).toBe('published-video');
   });
+
+  it('returns published products and active variants only', () => {
+    db.prepare('DELETE FROM product_variants').run();
+    db.prepare('DELETE FROM products').run();
+
+    const published = db.prepare(
+      `INSERT INTO products (title, slug, summary, content_html, status, published_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+    ).run('Premium', 'premium-product', 'ok', '<p>ok</p>', 'published', '2026-01-01 00:00:00');
+
+    db.prepare(
+      `INSERT INTO products (title, slug, summary, content_html, status, published_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+    ).run('Future', 'future-product', 'future', '<p>future</p>', 'published', '2999-01-01 00:00:00');
+
+    db.prepare(
+      `INSERT INTO product_variants (product_id, name, status, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, datetime('now'), datetime('now'))`
+    ).run(published.lastInsertRowid, '50g*10头', 'active', 1);
+    db.prepare(
+      `INSERT INTO product_variants (product_id, name, status, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, datetime('now'), datetime('now'))`
+    ).run(published.lastInsertRowid, '无效规格', 'inactive', 2);
+
+    const productRows = db
+      .prepare(
+        `SELECT slug FROM products
+         WHERE status = 'published' AND published_at IS NOT NULL AND datetime(published_at) <= datetime('now')`
+      )
+      .all();
+    const variantRows = db
+      .prepare(`SELECT name FROM product_variants WHERE product_id = ? AND status = 'active' ORDER BY sort_order ASC`)
+      .all(published.lastInsertRowid);
+
+    expect(productRows.length).toBe(1);
+    expect(productRows[0].slug).toBe('premium-product');
+    expect(variantRows.length).toBe(1);
+    expect(variantRows[0].name).toBe('50g*10头');
+  });
+
+  it('stores and updates inquiry status', () => {
+    db.prepare('DELETE FROM inquiries').run();
+    const product = db.prepare(
+      `INSERT INTO products (title, slug, summary, content_html, status, published_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+    ).run('Gift', 'gift-product', 'ok', '<p>ok</p>', 'published', '2026-01-01 00:00:00');
+
+    const inquiry = db.prepare(
+      `INSERT INTO inquiries (product_id, customer_name, phone, status, created_at, updated_at)
+       VALUES (?, ?, ?, 'new', datetime('now'), datetime('now'))`
+    ).run(product.lastInsertRowid, '采购负责人', '13800001111');
+
+    db.prepare(`UPDATE inquiries SET status = ?, admin_note = ?, updated_at = datetime('now') WHERE id = ?`).run(
+      'contacted',
+      '已报价',
+      inquiry.lastInsertRowid
+    );
+
+    const row = db.prepare('SELECT status, admin_note FROM inquiries WHERE id = ?').get(inquiry.lastInsertRowid);
+    expect(row.status).toBe('contacted');
+    expect(row.admin_note).toBe('已报价');
+  });
 });

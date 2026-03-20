@@ -34,6 +34,16 @@ describe('cms schema & html sanitize', () => {
     expect(table?.name).toBe('media_assets');
   });
 
+  it('creates products and inquiries tables', () => {
+    const products = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='products'`).get();
+    const variants = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='product_variants'`).get();
+    const inquiries = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='inquiries'`).get();
+
+    expect(products?.name).toBe('products');
+    expect(variants?.name).toBe('product_variants');
+    expect(inquiries?.name).toBe('inquiries');
+  });
+
   it('sanitizes dangerous html and keeps media tags', () => {
     const html = sanitizeRichHtml(
       '<p>ok</p><script>alert(1)</script><img src="https://a.com/1.jpg" /><video src="https://a.com/1.mp4" controls></video>'

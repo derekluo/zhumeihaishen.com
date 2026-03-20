@@ -1,9 +1,12 @@
 <template>
-  <section v-if="item">
-    <h2>{{ item.title }}</h2>
-    <p>{{ item.description }}</p>
-    <video controls :src="item.video_url" :poster="item.cover_url || undefined" width="760" />
-    <article v-html="item.content_html || ''"></article>
+  <section class="content-page" v-if="item">
+    <article class="surface-card">
+      <span class="badge">品牌视频</span>
+      <h2 class="section-title" style="margin-top: 8px;">{{ item.title }}</h2>
+      <p style="margin-top: 10px;">{{ item.description }}</p>
+      <video style="margin-top: 16px; width: 100%; border-radius: 14px;" controls :src="item.video_url" :poster="item.cover_url || undefined" />
+      <article style="margin-top: 16px;" v-html="item.content_html || ''"></article>
+    </article>
   </section>
 </template>
 

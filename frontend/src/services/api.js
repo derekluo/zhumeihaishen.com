@@ -42,6 +42,9 @@ export const api = {
   publicVideoDetail: (slug) => request(`/api/videos/${slug}`),
   publicPosts: () => request('/api/posts'),
   publicPostDetail: (slug) => request(`/api/posts/${slug}`),
+  publicProducts: () => request('/api/products'),
+  publicProductDetail: (slug) => request(`/api/products/${slug}`),
+  createInquiry: (data) => request('/api/inquiries', { method: 'POST', body: JSON.stringify(data) }),
 
   adminVideos: (params = '') => request(`/api/admin/videos${params ? `?${params}` : ''}`),
   adminVideo: (id) => request(`/api/admin/videos/${id}`),
@@ -54,6 +57,16 @@ export const api = {
   createPost: (data) => request('/api/admin/posts', { method: 'POST', body: JSON.stringify(data) }),
   updatePost: (id, data) => request(`/api/admin/posts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deletePost: (id) => request(`/api/admin/posts/${id}`, { method: 'DELETE' }),
+
+  adminProducts: (params = '') => request(`/api/admin/products${params ? `?${params}` : ''}`),
+  adminProduct: (id) => request(`/api/admin/products/${id}`),
+  createProduct: (data) => request('/api/admin/products', { method: 'POST', body: JSON.stringify(data) }),
+  updateProduct: (id, data) => request(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteProduct: (id) => request(`/api/admin/products/${id}`, { method: 'DELETE' }),
+
+  adminInquiries: (params = '') => request(`/api/admin/inquiries${params ? `?${params}` : ''}`),
+  adminInquiry: (id) => request(`/api/admin/inquiries/${id}`),
+  updateInquiry: (id, data) => request(`/api/admin/inquiries/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   adminMedia: (params = '') => request(`/api/admin/media${params ? `?${params}` : ''}`),
   createMedia: (data) => request('/api/admin/media', { method: 'POST', body: JSON.stringify(data) }),

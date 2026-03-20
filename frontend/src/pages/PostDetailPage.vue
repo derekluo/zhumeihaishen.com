@@ -1,7 +1,11 @@
 <template>
-  <section v-if="item">
-    <h2>{{ item.title }}</h2>
-    <article v-html="item.content_html || ''"></article>
+  <section class="content-page" v-if="item">
+    <article class="surface-card">
+      <span class="badge">资讯文章</span>
+      <h2 class="section-title" style="margin-top: 8px;">{{ item.title }}</h2>
+      <p style="margin-top: 10px;" v-if="item.summary">{{ item.summary }}</p>
+      <article style="margin-top: 16px;" v-html="item.content_html || ''"></article>
+    </article>
   </section>
 </template>
 

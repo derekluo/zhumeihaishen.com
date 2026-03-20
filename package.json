@@ -9,6 +9,7 @@
     "dev": "npm run dev -w server",
     "dev:server": "npm run dev -w server",
     "dev:frontend": "npm run dev -w frontend",
+    "seed:brand-demo": "npm run seed:brand-demo -w server",
     "build:frontend": "npm run build -w frontend",
     "build": "npm run build -w server && npm run build -w frontend",
     "test": "npm run test -w server",

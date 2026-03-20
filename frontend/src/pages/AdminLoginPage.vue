@@ -1,18 +1,21 @@
 <template>
   <section class="admin-login">
-    <h2>后台登录</h2>
-    <form @submit.prevent="submit">
-      <label>
-        用户名
-        <input v-model="username" required />
-      </label>
-      <label>
-        密码
-        <input v-model="password" type="password" required />
-      </label>
-      <button type="submit">登录</button>
-    </form>
-    <p class="error" v-if="error">{{ error }}</p>
+    <div class="card">
+      <h2>后台登录</h2>
+      <p style="margin-top: 8px;">管理产品、内容与询价线索。</p>
+      <form @submit.prevent="submit" style="margin-top: 14px;">
+        <label>
+          用户名
+          <input v-model="username" required />
+        </label>
+        <label>
+          密码
+          <input v-model="password" type="password" required />
+        </label>
+        <button type="submit">登录</button>
+      </form>
+      <p class="error" v-if="error">{{ error }}</p>
+    </div>
   </section>
 </template>
 

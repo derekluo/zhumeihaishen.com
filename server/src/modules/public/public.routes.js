@@ -74,3 +74,71 @@ publicRouter.get('/posts/:slug', (req, res) => {
 
   return ok(res, item);
 });
+
+publicRouter.get('/products', (req, res) => {
+  const list = db
+    .prepare(`
+      SELECT p.id, p.title, p.slug, p.subtitle, p.summary, p.origin, p.process, p.quality_spec,
+             p.tags, p.featured, p.sort_order, p.published_at,
+             COALESCE(cm.url, p.cover_url) as cover_url
+      FROM products p
+      LEFT JOIN media_assets cm ON cm.id = p.cover_media_id
+      WHERE p.status = ? AND p.published_at IS NOT NULL AND datetime(p.published_at) <= datetime('now')
+      ORDER BY p.featured DESC, p.sort_order ASC, datetime(p.published_at) DESC, p.id DESC
+    `)
+    .all(STATUS.PUBLISHED);
+
+  const variantStmt = db.prepare(`
+    SELECT id, product_id, name, weight_desc, unit_count, price_label, stock_label, sort_order, status
+    FROM product_variants
+    WHERE product_id = ? AND status = 'active'
+    ORDER BY sort_order ASC, id ASC
+  `);
+
+  const normalized = list.map((item) => ({
+    ...item,
+    variants: variantStmt.all(item.id)
+  }));
+
+  return ok(res, { list: normalized });
+});
+
+publicRouter.get('/products/:slug', (req, res) => {
+  const item = db
+    .prepare(`
+      SELECT p.id, p.title, p.slug, p.subtitle, p.summary, p.content_html, p.origin, p.process, p.quality_spec,
+             p.cooking_tips, p.faq_html, p.gallery_json, p.tags, p.featured, p.sort_order, p.published_at,
+             COALESCE(cm.url, p.cover_url) as cover_url
+      FROM products p
+      LEFT JOIN media_assets cm ON cm.id = p.cover_media_id
+      WHERE p.status = ? AND p.slug = ? AND p.published_at IS NOT NULL AND datetime(p.published_at) <= datetime('now')
+    `)
+    .get(STATUS.PUBLISHED, req.params.slug);
+
+  if (!item) {
+    return fail(res, ERROR_CODES.NOT_FOUND, 'Product not found', 404);
+  }
+
+  const variants = db
+    .prepare(`
+      SELECT id, product_id, name, weight_desc, unit_count, price_label, stock_label, sort_order, status
+      FROM product_variants
+      WHERE product_id = ? AND status = 'active'
+      ORDER BY sort_order ASC, id ASC
+    `)
+    .all(item.id);
+
+  let gallery = [];
+  if (item.gallery_json) {
+    try {
+      const parsed = JSON.parse(item.gallery_json);
+      if (Array.isArray(parsed)) {
+        gallery = parsed;
+      }
+    } catch (_err) {
+      gallery = [];
+    }
+  }
+
+  return ok(res, { ...item, gallery, variants });
+});

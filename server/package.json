@@ -9,6 +9,7 @@
     "build": "echo 'server build: no-op'",
     "test": "vitest run",
     "seed:admin": "node src/scripts/seedAdmin.js",
+    "seed:brand-demo": "node src/scripts/seedBrandDemo.js",
     "migrate:legacy-content": "node src/scripts/migrateLegacyContent.js",
     "upload:frontend": "node src/scripts/uploadFrontendToQiniu.js"
   },
