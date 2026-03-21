@@ -15,7 +15,10 @@ const accessKey = process.env.QINIU_ACCESS_KEY || '';
 const secretKey = process.env.QINIU_SECRET_KEY || '';
 const bucket = process.env.QINIU_STATIC_BUCKET || '';
 const staticPrefix = (process.env.QINIU_STATIC_PREFIX || '').replace(/^\/+|\/+$/g, '');
-const uploadUrl = process.env.QINIU_UPLOAD_URL || 'https://up.qiniup.com';
+const uploadUrl =
+  process.env.QINIU_STATIC_UPLOAD_URL ||
+  process.env.QINIU_UPLOAD_URL ||
+  'https://up.qiniup.com';
 const staticDomain = (process.env.QINIU_STATIC_DOMAIN || '').replace(/\/$/, '');
 const dryRun = process.argv.includes('--dry-run');
 
@@ -82,7 +85,10 @@ async function uploadOne(mac, filePath) {
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');
-    throw new Error(`Upload failed for ${relPath}: ${res.status} ${body}`);
+    throw new Error(
+      `Upload failed for ${relPath}: ${res.status} ${body}\n` +
+        `uploadHost=${uploadUrl} bucket=${bucket} key=${key}`
+    );
   }
 
   const target = staticDomain ? `${staticDomain}/${key}` : key;
@@ -99,6 +105,11 @@ async function main() {
   if (!dryRun) {
     if (!accessKey || !secretKey || !bucket) {
       throw new Error('Missing Qiniu envs. Required: QINIU_ACCESS_KEY, QINIU_SECRET_KEY, QINIU_STATIC_BUCKET');
+    }
+    if (bucket.includes('/') || /\s/.test(bucket)) {
+      throw new Error(
+        `Invalid QINIU_STATIC_BUCKET: "${bucket}". Use bucket name only (e.g. "zhumeihaishen"), not domain/path.`
+      );
     }
   }
 

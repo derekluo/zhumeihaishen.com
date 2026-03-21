@@ -7,7 +7,7 @@ DRY_RUN=0
 
 if [[ "${MODE}" != "prod" ]]; then
   echo "[error] Unsupported mode: ${MODE}. Only 'prod' is supported."
-  echo "Usage: bash scripts/deploy.sh prod [--dry-run]"
+  echo "Usage: bash scripts/deploy/prod.sh prod [--dry-run]"
   exit 1
 fi
 
@@ -15,11 +15,11 @@ if [[ "${FLAG}" == "--dry-run" ]]; then
   DRY_RUN=1
 elif [[ -n "${FLAG}" ]]; then
   echo "[error] Unknown flag: ${FLAG}"
-  echo "Usage: bash scripts/deploy.sh prod [--dry-run]"
+  echo "Usage: bash scripts/deploy/prod.sh prod [--dry-run]"
   exit 1
 fi
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${ROOT_DIR}"
 
 START_TS="$(date +%s)"
@@ -50,12 +50,12 @@ check_env() {
   fi
 }
 
-deploy_render() {
-  local hook_url="$1"
-  local response
-  response="$(curl -fsSL -X POST "${hook_url}")"
-  echo "[info] Render deploy triggered."
-  echo "[info] Response: ${response}"
+deploy_railway() {
+  local service="api"
+  local environment="production"
+  echo "[info] Deploying backend to Railway service=${service} environment=${environment}..."
+  railway up --service "${service}" --environment "${environment}"
+  echo "[info] Railway deploy command finished."
 }
 
 run_step() {
@@ -75,22 +75,21 @@ run_step() {
 echo "==> Preflight checks"
 check_cmd node
 check_cmd npm
-check_cmd curl
+check_cmd railway
 
 check_env QINIU_ACCESS_KEY
 check_env QINIU_SECRET_KEY
 check_env QINIU_STATIC_BUCKET
-check_env RENDER_DEPLOY_HOOK_URL
 
 run_step "Run tests" npm test
 run_step "Build project" npm run build
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   run_step "Preview frontend upload (dry-run)" npm run upload:frontend -- --dry-run
-  SUMMARY+=("Render deploy: skipped (dry-run)")
+  SUMMARY+=("Railway deploy: skipped (dry-run)")
 else
   run_step "Upload frontend to Qiniu" npm run upload:frontend
-  run_step "Trigger backend deploy on Render" deploy_render "${RENDER_DEPLOY_HOOK_URL}"
+  run_step "Deploy backend to Railway" deploy_railway
 fi
 
 TOTAL_TS="$(date +%s)"
