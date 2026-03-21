@@ -2,7 +2,7 @@
 
 Vue + Express 的低成本视频网站方案：
 - 前端（`frontend`）：Vue SPA，部署到七牛 Kodo 静态托管
-- 后端（`server`）：Express + SQLite + 七牛上传凭证，部署到 Railway
+- 后端（`server`）：Express + SQLite + 七牛上传凭证，部署到 Render
 
 不依赖独立服务器和 Nginx。
 
@@ -13,7 +13,7 @@ Vue + Express 的低成本视频网站方案：
 - Auth: Bearer Token（兼容可选 Cookie）
 - DB: SQLite（生产建议 Railway 持久卷）
 - Storage/CDN: Qiniu Kodo
-- Deploy: Railway (API) + Qiniu static hosting (web)
+- Deploy: Render (API) + Qiniu static hosting (web)
 
 ## Project Structure
 
@@ -35,7 +35,7 @@ Vue + Express 的低成本视频网站方案：
 - Node.js 20+
 - npm 10+
 - Qiniu account (AK/SK, buckets, domain)
-- Railway account
+- Render account
 
 ## Quick Start
 
@@ -165,13 +165,15 @@ npm run build
 
 ## Deploy
 
-### A) Backend to Railway
+### A) Backend to Render
 
-1. Connect repo in Railway
-2. Use `railway.json` (start command already set)
-3. Configure env vars from `server/.env.example`
-4. Use persistent volume and set:
-   - `DB_FILE=/data/app.db`
+1. 在 Render 创建 Web Service 并连接仓库
+2. Start Command 使用：`npm run start -w server`
+3. 在 Render 配置 `server/.env.example` 对应环境变量
+4. 使用 Persistent Disk，并设置：
+   - `DB_FILE=/var/data/app.db`
+5. 在 Render Service 中复制 Deploy Hook URL，配置到 `server/.env`：
+   - `RENDER_DEPLOY_HOOK_URL=https://api.render.com/deploy/....`
 
 ### B) Frontend to Qiniu Kodo
 
@@ -198,7 +200,34 @@ npm run upload:frontend
 ### C) Domain split
 
 - `www.example.com` -> Qiniu static bucket
-- `api.example.com` -> Railway API service
+- `api.example.com` -> Render API service
+
+### D) One-click Production Deploy
+
+Prerequisites:
+- Required envs available in `server/.env`:
+  - `QINIU_ACCESS_KEY`
+  - `QINIU_SECRET_KEY`
+  - `QINIU_STATIC_BUCKET`
+  - `RENDER_DEPLOY_HOOK_URL`
+
+Commands:
+
+```bash
+# full deploy: test + build + upload frontend + deploy backend
+npm run deploy:prod
+
+# dry-run: test + build + preview upload; skip Render deploy
+npm run deploy:prod:dry-run
+```
+
+Failure behavior:
+- Any non-zero step exits immediately.
+- Later deploy steps will not continue if an earlier step fails.
+
+Common issues:
+- `Missing required env: RENDER_DEPLOY_HOOK_URL` -> fill Render Deploy Hook in `server/.env`.
+- `Missing required env` -> complete `server/.env` before deploy.
 
 ## Common Commands
 
@@ -211,6 +240,8 @@ npm run migrate:legacy-content -- --dry-run
 npm run migrate:legacy-content -- --apply
 npm run upload:frontend -- --dry-run
 npm run upload:frontend
+npm run deploy:prod:dry-run
+npm run deploy:prod
 ```
 
 ## Notes
